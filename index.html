@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <title>Calculator — package</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div id="backgroundColor">
+    <main class="calc">
+      <div class="screen">
+        <div id="mem-indicator" class="mem hidden">M</div>
+        <div id="expr" class="expr"></div>
+        <div id="display" class="display">0</div>
+      </div>
+
+      <div class="keys">
+
+        <button data-fn="clear">C</button>
+        <button data-fn="ce">CE</button>
+        <button data-fn="back">⌫</button>
+        <button data-op="/">÷</button>
+
+        <button data-op="7">7</button>
+        <button data-op="8">8</button>
+        <button data-op="9">9</button>
+        <button data-op="*">×</button>
+
+        <button data-op="4">4</button>
+        <button data-op="5">5</button>
+        <button data-op="6">6</button>
+        <button data-op="-">−</button>
+
+        <button data-op="1">1</button>
+        <button data-op="2">2</button>
+        <button data-op="3">3</button>
+        <button data-op="+">+</button>
+
+        <button data-op="0" class="zero">0</button>
+        <button data-fn="dot">.</button>
+        <button data-fn="percent">%</button>
+        <button data-fn="equals" class="equals">=</button>
+
+        <button data-fn="parenOpen">(</button>
+        <button data-fn="parenClose">)</button>
+        <button data-fn="plusminus">±</button>
+        <button data-op="^">^</button>
+      </div>
+    </main>
+
+    <script src="calculator.js"></script>
+    <script>
+      const displayEl = document.getElementById('display');
+      const exprEl = document.getElementById('expr');
+      const memEl = document.getElementById('mem-indicator');
+      const calc = new Calculator((v) => {
+        displayEl.textContent = v;
+      });
+
+      // update expression preview when buttons pressed (best-effort)
+      function refreshExprPreview() {
+        exprEl.textContent = calc.expression || '';
+        memEl.classList.toggle('hidden', calc.memory === 0);
+      }
+      // initial
+      refreshExprPreview();
+
+      document.querySelectorAll('.keys button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const op = btn.getAttribute('data-op');
+          const fn = btn.getAttribute('data-fn');
+          if (op !== null) {
+            if (/^[0-9]$/.test(op)) calc.inputDigit(op);
+            else calc.inputOperator(op);
+          } else if (fn) {
+            switch (fn) {
+              case 'clear': calc.clearAll(); break;
+              case 'ce': calc.clearEntry(); break;
+              case 'back': calc.backspace(); break;
+              case 'dot': calc.inputDot(); break;
+              case 'equals': calc.pressEquals(); break;
+              case 'percent': calc.percent(); break;
+              case 'plusminus': calc.toggleSign(); break;
+              case 'parenOpen': calc.parenthesesOpen(); break;
+              case 'parenClose': calc.parenthesesClose(); break;
+              case 'mc': calc.memoryClear(); break;
+              case 'mr': calc.memoryRecall(); break;
+              case 'mplus': calc.memoryAdd(); break;
+              case 'mminus': calc.memorySubtract(); break;
+            }
+          }
+          refreshExprPreview();
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        calc.handleKey(e);
+        refreshExprPreview();
+      });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.134.0/build/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@0.5.24/dist/vanta.net.min.js"></script>
+    <script>
+      VANTA.NET({
+        el: "#backgroundColor",
+        mouseControls: true,
+        touchControls: true,
+        gyroControls: false,
+        minHeight: 200.00,
+        minWidth: 200.00,
+        scale: 1.00,
+        scaleMobile: 1.00,
+        color: 0x3e080e,
+        backgroundColor: 0x121218,
+        points: 14.00,
+        spacing: 14.00
+      })
+    </script>
+  </div>
+</body>
+
+</html>
